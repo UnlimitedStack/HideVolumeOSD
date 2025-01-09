@@ -30,6 +30,7 @@ namespace HideVolumeOSD
 
         public static event EventHandler VolumeKeyPressed = delegate {};
         public static event EventHandler VolumeKeyReleased = delegate {};
+        public static event EventHandler HotKeyReleased = delegate {};
 
         public static void StartListening()
         {
@@ -62,13 +63,26 @@ namespace HideVolumeOSD
                             VolumeKeyPressed(null, EventArgs.Empty);
                         }
                     }
-                    else
-                    if (wParam == (IntPtr)WM_KEYUP)
+                    else if (wParam == (IntPtr)WM_KEYUP)
                     {
                         if (VolumeKeyReleased != null)
                         {
                             VolumeKeyReleased(null, EventArgs.Empty);
                         }
+                    }
+                }
+            }
+            // Triggers the hotkey if the toggle hotkey option is enabled
+            else if (Settings.Default.VolumeDisplayHotkeyEnabled && !UserSettings.GetFormActive())
+            {
+                string formattedKey = Settings.Default.VolumeDisplayHotkey;
+                int key = (int)Keys.Parse(typeof(Keys), formattedKey);
+
+                if (vkCode == key)
+                {
+                    if (wParam == (IntPtr)WM_KEYUP)
+                    {
+                        HotKeyReleased(null, EventArgs.Empty);
                     }
                 }
             }

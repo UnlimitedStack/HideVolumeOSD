@@ -31,6 +31,14 @@ namespace HideVolumeOSD
         {
             this.components = new System.ComponentModel.Container();
             this.groupBox1 = new System.Windows.Forms.GroupBox();
+            this.groupBox4 = new System.Windows.Forms.GroupBox();
+            this.radioButtonClose = new System.Windows.Forms.RadioButton();
+            this.radioButtonMinimize = new System.Windows.Forms.RadioButton();
+            this.label5 = new System.Windows.Forms.Label();
+            this.textBoxToggleHotkey = new System.Windows.Forms.TextBox();
+            this.checkBoxToggleHotkey = new System.Windows.Forms.CheckBox();
+            this.label4 = new System.Windows.Forms.Label();
+            this.textBoxOffset = new System.Windows.Forms.TextBox();
             this.groupBox3 = new System.Windows.Forms.GroupBox();
             this.radioButtonBig = new System.Windows.Forms.RadioButton();
             this.radioButtonMedium = new System.Windows.Forms.RadioButton();
@@ -46,10 +54,9 @@ namespace HideVolumeOSD
             this.label3 = new System.Windows.Forms.Label();
             this.checkBoxSystemTrayVolume = new System.Windows.Forms.CheckBox();
             this.buttonClose = new System.Windows.Forms.Button();
-            this.textBoxOffset = new System.Windows.Forms.TextBox();
             this.contextMenuStrip1 = new System.Windows.Forms.ContextMenuStrip(this.components);
-            this.label4 = new System.Windows.Forms.Label();
             this.groupBox1.SuspendLayout();
+            this.groupBox4.SuspendLayout();
             this.groupBox3.SuspendLayout();
             this.groupBox2.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.trackBarDelay)).BeginInit();
@@ -57,6 +64,10 @@ namespace HideVolumeOSD
             // 
             // groupBox1
             // 
+            this.groupBox1.Controls.Add(this.groupBox4);
+            this.groupBox1.Controls.Add(this.label5);
+            this.groupBox1.Controls.Add(this.textBoxToggleHotkey);
+            this.groupBox1.Controls.Add(this.checkBoxToggleHotkey);
             this.groupBox1.Controls.Add(this.label4);
             this.groupBox1.Controls.Add(this.textBoxOffset);
             this.groupBox1.Controls.Add(this.groupBox3);
@@ -70,19 +81,104 @@ namespace HideVolumeOSD
             this.groupBox1.Controls.Add(this.checkBoxSystemTrayVolume);
             this.groupBox1.Location = new System.Drawing.Point(12, 12);
             this.groupBox1.Name = "groupBox1";
-            this.groupBox1.Size = new System.Drawing.Size(407, 235);
+            this.groupBox1.Size = new System.Drawing.Size(407, 308);
             this.groupBox1.TabIndex = 3;
             this.groupBox1.TabStop = false;
             this.groupBox1.Text = "Sytem tray volume display";
+            // 
+            // groupBox4
+            // 
+            this.groupBox4.Controls.Add(this.radioButtonClose);
+            this.groupBox4.Controls.Add(this.radioButtonMinimize);
+            this.groupBox4.Location = new System.Drawing.Point(274, 218);
+            this.groupBox4.Name = "groupBox4";
+            this.groupBox4.Size = new System.Drawing.Size(119, 80);
+            this.groupBox4.TabIndex = 12;
+            this.groupBox4.TabStop = false;
+            this.groupBox4.Text = "OSD hide type";
+            // 
+            // radioButtonClose
+            // 
+            this.radioButtonClose.AutoSize = true;
+            this.radioButtonClose.Location = new System.Drawing.Point(17, 46);
+            this.radioButtonClose.Name = "radioButtonClose";
+            this.radioButtonClose.Size = new System.Drawing.Size(51, 17);
+            this.radioButtonClose.TabIndex = 9;
+            this.radioButtonClose.TabStop = true;
+            this.radioButtonClose.Text = "Close";
+            this.radioButtonClose.UseVisualStyleBackColor = true;
+            this.radioButtonClose.CheckedChanged += new System.EventHandler(this.radioButtonClose_CheckedChanged);
+            // 
+            // radioButtonMinimize
+            // 
+            this.radioButtonMinimize.AutoSize = true;
+            this.radioButtonMinimize.Location = new System.Drawing.Point(17, 23);
+            this.radioButtonMinimize.Name = "radioButtonMinimize";
+            this.radioButtonMinimize.Size = new System.Drawing.Size(65, 17);
+            this.radioButtonMinimize.TabIndex = 8;
+            this.radioButtonMinimize.TabStop = true;
+            this.radioButtonMinimize.Text = "Minimize";
+            this.radioButtonMinimize.UseVisualStyleBackColor = true;
+            this.radioButtonMinimize.CheckedChanged += new System.EventHandler(this.radioButtonMinimize_CheckedChanged);
+            // 
+            // label5
+            // 
+            this.label5.AutoSize = true;
+            this.label5.Location = new System.Drawing.Point(88, 272);
+            this.label5.Name = "label5";
+            this.label5.Size = new System.Drawing.Size(24, 13);
+            this.label5.TabIndex = 17;
+            this.label5.Text = "key";
+            // 
+            // textBoxToggleHotkey
+            // 
+            this.textBoxToggleHotkey.Enabled = false;
+            this.textBoxToggleHotkey.Location = new System.Drawing.Point(34, 270);
+            this.textBoxToggleHotkey.Name = "textBoxToggleHotkey";
+            this.textBoxToggleHotkey.Size = new System.Drawing.Size(48, 20);
+            this.textBoxToggleHotkey.TabIndex = 16;
+            this.textBoxToggleHotkey.Enter += new System.EventHandler(this.textBoxToggleHotkey_Enter);
+            this.textBoxToggleHotkey.KeyPress += new System.Windows.Forms.KeyPressEventHandler(this.textBoxToggleHotkey_KeyPress);
+            this.textBoxToggleHotkey.Leave += new System.EventHandler(this.textBoxToggleHotkey_Leave);
+            this.textBoxToggleHotkey.PreviewKeyDown += new System.Windows.Forms.PreviewKeyDownEventHandler(this.textBoxToggleHotkey_PreviewKeyDown);
+            // 
+            // checkBoxToggleHotkey
+            // 
+            this.checkBoxToggleHotkey.AutoSize = true;
+            this.checkBoxToggleHotkey.Location = new System.Drawing.Point(11, 247);
+            this.checkBoxToggleHotkey.Name = "checkBoxToggleHotkey";
+            this.checkBoxToggleHotkey.Size = new System.Drawing.Size(94, 17);
+            this.checkBoxToggleHotkey.TabIndex = 15;
+            this.checkBoxToggleHotkey.Text = "Toggle hotkey";
+            this.checkBoxToggleHotkey.UseVisualStyleBackColor = true;
+            this.checkBoxToggleHotkey.CheckedChanged += new System.EventHandler(this.checkBoxToggleHotkey_CheckedChanged);
+            // 
+            // label4
+            // 
+            this.label4.AutoSize = true;
+            this.label4.Location = new System.Drawing.Point(88, 194);
+            this.label4.Name = "label4";
+            this.label4.Size = new System.Drawing.Size(103, 13);
+            this.label4.TabIndex = 14;
+            this.label4.Text = "pixel offset from right";
+            // 
+            // textBoxOffset
+            // 
+            this.textBoxOffset.Location = new System.Drawing.Point(34, 192);
+            this.textBoxOffset.Name = "textBoxOffset";
+            this.textBoxOffset.Size = new System.Drawing.Size(48, 20);
+            this.textBoxOffset.TabIndex = 13;
+            this.textBoxOffset.TextChanged += new System.EventHandler(this.textBoxOffset_TextChanged);
+            this.textBoxOffset.KeyPress += new System.Windows.Forms.KeyPressEventHandler(this.textBoxOffset_KeyPress);
             // 
             // groupBox3
             // 
             this.groupBox3.Controls.Add(this.radioButtonBig);
             this.groupBox3.Controls.Add(this.radioButtonMedium);
             this.groupBox3.Controls.Add(this.radioButtonSmall);
-            this.groupBox3.Location = new System.Drawing.Point(291, 121);
+            this.groupBox3.Location = new System.Drawing.Point(274, 107);
             this.groupBox3.Name = "groupBox3";
-            this.groupBox3.Size = new System.Drawing.Size(102, 100);
+            this.groupBox3.Size = new System.Drawing.Size(119, 100);
             this.groupBox3.TabIndex = 12;
             this.groupBox3.TabStop = false;
             this.groupBox3.Text = "Size of display";
@@ -127,9 +223,9 @@ namespace HideVolumeOSD
             // 
             this.groupBox2.Controls.Add(this.radioButtonDark);
             this.groupBox2.Controls.Add(this.radioButtonLight);
-            this.groupBox2.Location = new System.Drawing.Point(291, 29);
+            this.groupBox2.Location = new System.Drawing.Point(274, 15);
             this.groupBox2.Name = "groupBox2";
-            this.groupBox2.Size = new System.Drawing.Size(102, 80);
+            this.groupBox2.Size = new System.Drawing.Size(119, 80);
             this.groupBox2.TabIndex = 11;
             this.groupBox2.TabStop = false;
             this.groupBox2.Text = "Display style";
@@ -234,7 +330,7 @@ namespace HideVolumeOSD
             // 
             // buttonClose
             // 
-            this.buttonClose.Location = new System.Drawing.Point(344, 253);
+            this.buttonClose.Location = new System.Drawing.Point(344, 326);
             this.buttonClose.Name = "buttonClose";
             this.buttonClose.Size = new System.Drawing.Size(75, 23);
             this.buttonClose.TabIndex = 4;
@@ -242,34 +338,16 @@ namespace HideVolumeOSD
             this.buttonClose.UseVisualStyleBackColor = true;
             this.buttonClose.Click += new System.EventHandler(this.buttonClose_Click);
             // 
-            // textBoxOffset
-            // 
-            this.textBoxOffset.Location = new System.Drawing.Point(34, 192);
-            this.textBoxOffset.Name = "textBoxOffset";
-            this.textBoxOffset.Size = new System.Drawing.Size(48, 20);
-            this.textBoxOffset.TabIndex = 13;
-            this.textBoxOffset.TextChanged += new System.EventHandler(this.textBoxOffset_TextChanged);
-            this.textBoxOffset.KeyPress += new System.Windows.Forms.KeyPressEventHandler(this.textBoxOffset_KeyPress);
-            // 
             // contextMenuStrip1
             // 
             this.contextMenuStrip1.Name = "contextMenuStrip1";
             this.contextMenuStrip1.Size = new System.Drawing.Size(61, 4);
             // 
-            // label4
-            // 
-            this.label4.AutoSize = true;
-            this.label4.Location = new System.Drawing.Point(88, 195);
-            this.label4.Name = "label4";
-            this.label4.Size = new System.Drawing.Size(103, 13);
-            this.label4.TabIndex = 14;
-            this.label4.Text = "pixel offset from right";
-            // 
             // UserSettings
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(431, 285);
+            this.ClientSize = new System.Drawing.Size(431, 358);
             this.Controls.Add(this.buttonClose);
             this.Controls.Add(this.groupBox1);
             this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedDialog;
@@ -279,8 +357,11 @@ namespace HideVolumeOSD
             this.ShowIcon = false;
             this.ShowInTaskbar = false;
             this.Text = "Settings";
+            this.Load += new System.EventHandler(this.UserSettings_Load);
             this.groupBox1.ResumeLayout(false);
             this.groupBox1.PerformLayout();
+            this.groupBox4.ResumeLayout(false);
+            this.groupBox4.PerformLayout();
             this.groupBox3.ResumeLayout(false);
             this.groupBox3.PerformLayout();
             this.groupBox2.ResumeLayout(false);
@@ -310,5 +391,11 @@ namespace HideVolumeOSD
         private System.Windows.Forms.TextBox textBoxOffset;
         private System.Windows.Forms.Label label4;
         private System.Windows.Forms.ContextMenuStrip contextMenuStrip1;
+        private System.Windows.Forms.CheckBox checkBoxToggleHotkey;
+        private System.Windows.Forms.Label label5;
+        private System.Windows.Forms.TextBox textBoxToggleHotkey;
+        private System.Windows.Forms.GroupBox groupBox4;
+        private System.Windows.Forms.RadioButton radioButtonClose;
+        private System.Windows.Forms.RadioButton radioButtonMinimize;
     }
 }

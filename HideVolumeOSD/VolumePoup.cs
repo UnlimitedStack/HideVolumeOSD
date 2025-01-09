@@ -26,10 +26,12 @@ namespace HideVolumeOSD
             popup = this;
             threadVolume.Start();
         }
+
         public void Stop()
         {
             threadVolume.Abort();
         }
+
         public void updateValueSafe()
         {
             if (this.InvokeRequired)
@@ -39,7 +41,7 @@ namespace HideVolumeOSD
             }
             else
             {
-                volume = ((int)(getVolume() * 100)).ToString();
+                volume = Math.Round(getVolume() * 100, MidpointRounding.ToEven).ToString();
                 Refresh();
             }            
         }
