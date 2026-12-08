@@ -37,73 +37,35 @@ namespace HideVolumeOSD {
         
         [global::System.Configuration.UserScopedSettingAttribute()]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
-        [global::System.Configuration.DefaultSettingValueAttribute("False")]
-        public bool VolumeInSystemTray {
+        [global::System.Configuration.DefaultSettingValueAttribute("0")]
+        public int TrayDigitSize {
             get {
-                return ((bool)(this["VolumeInSystemTray"]));
+                return ((int)(this["TrayDigitSize"]));
             }
             set {
-                this["VolumeInSystemTray"] = value;
+                this["TrayDigitSize"] = value;
             }
         }
-        
         [global::System.Configuration.UserScopedSettingAttribute()]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
-        [global::System.Configuration.DefaultSettingValueAttribute("600")]
-        public int VolumeHideDelay {
+        [global::System.Configuration.DefaultSettingValueAttribute("False")]
+        public bool TrayDarkStyle {
             get {
-                return ((int)(this["VolumeHideDelay"]));
+                return ((bool)(this["TrayDarkStyle"]));
             }
             set {
-                this["VolumeHideDelay"] = value;
+                this["TrayDarkStyle"] = value;
             }
         }
-        
         [global::System.Configuration.UserScopedSettingAttribute()]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
         [global::System.Configuration.DefaultSettingValueAttribute("1")]
-        public int VolumeDisplaySize {
+        public int TrayFontWeight {
             get {
-                return ((int)(this["VolumeDisplaySize"]));
+                return ((int)(this["TrayFontWeight"]));
             }
             set {
-                this["VolumeDisplaySize"] = value;
-            }
-        }
-        
-        [global::System.Configuration.UserScopedSettingAttribute()]
-        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
-        [global::System.Configuration.DefaultSettingValueAttribute("False")]
-        public bool VolumeDisplayNearClock {
-            get {
-                return ((bool)(this["VolumeDisplayNearClock"]));
-            }
-            set {
-                this["VolumeDisplayNearClock"] = value;
-            }
-        }
-        
-        [global::System.Configuration.UserScopedSettingAttribute()]
-        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
-        [global::System.Configuration.DefaultSettingValueAttribute("False")]
-        public bool VolumeDisplayLight {
-            get {
-                return ((bool)(this["VolumeDisplayLight"]));
-            }
-            set {
-                this["VolumeDisplayLight"] = value;
-            }
-        }
-        
-        [global::System.Configuration.UserScopedSettingAttribute()]
-        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
-        [global::System.Configuration.DefaultSettingValueAttribute("32")]
-        public int VolumeDisplayOffset {
-            get {
-                return ((int)(this["VolumeDisplayOffset"]));
-            }
-            set {
-                this["VolumeDisplayOffset"] = value;
+                this["TrayFontWeight"] = value;
             }
         }
     }

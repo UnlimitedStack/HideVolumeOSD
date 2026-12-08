@@ -93,7 +93,6 @@
     <Compile Include="DummyForm.Designer.cs">
       <DependentUpon>DummyForm.cs</DependentUpon>
     </Compile>
-    <Compile Include="KeyHook.cs" />
     <Compile Include="DarkRadioButton.cs">
       <SubType>Component</SubType>
     </Compile>
@@ -106,14 +105,9 @@
     <Compile Include="UserSettings.Designer.cs">
       <DependentUpon>UserSettings.cs</DependentUpon>
     </Compile>
-    <Compile Include="VolumePoup.cs">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="VolumePoup.Designer.cs">
-      <DependentUpon>VolumePoup.cs</DependentUpon>
-    </Compile>
     <Compile Include="HideVolumeOSDLib.cs" />
     <Compile Include="ProcessIcon.cs" />
+    <Compile Include="TrayVolumeIcon.cs" />
     <Compile Include="Volume.cs" />
     <Compile Include="Program.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
@@ -141,9 +135,6 @@
     </Compile>
     <EmbeddedResource Include="UserSettings.resx">
       <DependentUpon>UserSettings.cs</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="VolumePoup.resx">
-      <DependentUpon>VolumePoup.cs</DependentUpon>
     </EmbeddedResource>
     <None Include="app.config" />
     <None Include="Settings.settings">

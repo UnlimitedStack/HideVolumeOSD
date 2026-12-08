@@ -167,13 +167,15 @@ public class Volume
         HRESULT SetMasterVolumeLevel(float fLevelDB, ref Guid pguidEventContext);
         HRESULT SetMasterVolumeLevelScalar(float fLevel, ref Guid pguidEventContext);
         HRESULT GetMasterVolumeLevel(out float pfLevelDB);
+        [PreserveSig]
         HRESULT GetMasterVolumeLevelScalar(out float pfLevel);
         HRESULT SetChannelVolumeLevel(uint nChannel, float fLevelDB, ref Guid pguidEventContext);
         HRESULT SetChannelVolumeLevelScalar(uint nChannel, float fLevel, ref Guid pguidEventContext);
         HRESULT GetChannelVolumeLevel(uint nChannel, out float pfLevelDB);
         HRESULT GetChannelVolumeLevelScalar(uint nChannel, out float pfLevel);
-        HRESULT SetMute(bool bMute, ref Guid pguidEventContext);
-        HRESULT GetMute(out bool pbMute);
+        HRESULT SetMute([MarshalAs(UnmanagedType.Bool)] bool bMute, ref Guid pguidEventContext);
+        [PreserveSig]
+        HRESULT GetMute([MarshalAs(UnmanagedType.Bool)] out bool pbMute);
         HRESULT GetVolumeStepInfo(out uint pnStep, out uint pnStepCount);
         HRESULT VolumeStepUp(ref Guid pguidEventContext);
         HRESULT VolumeStepDown(ref Guid pguidEventContext);
@@ -190,46 +192,64 @@ public class Volume
 
     public float GetMasterVolume()
     {
-        HRESULT hr = HRESULT.E_FAIL;
-        Guid CLSID_MMDeviceEnumerator = new Guid("{BCDE0395-E52F-467C-8E3D-C4579291692E}");
-        Type MMDeviceEnumeratorType = Type.GetTypeFromCLSID(CLSID_MMDeviceEnumerator, true);
-        object MMDeviceEnumerator = Activator.CreateInstance(MMDeviceEnumeratorType);
-        IMMDeviceEnumerator pMMDeviceEnumerator = (IMMDeviceEnumerator)MMDeviceEnumerator;
+        float level;
+        bool muted;
 
-        float masterVolume = 0;
+        TryGetState(out level, out muted);
 
-        if (pMMDeviceEnumerator != null)
+        return level;
+    }
+
+    public static int ToPercent(float level)
+    {
+        // Round like Windows does; truncating shows 0.5699999 as 56.
+        return (int)Math.Round(level * 100);
+    }
+
+    /// <summary>
+    /// Reads volume level (0..1) and mute state of the default playback device.
+    /// Returns false if there is no usable device.
+    /// </summary>
+    public bool TryGetState(out float level, out bool muted)
+    {
+        level = 0;
+        muted = false;
+
+        object enumerator = null;
+        IMMDevice device = null;
+        object endpoint = null;
+
+        try
         {
-            IMMDevice pDevice = null;
+            Guid CLSID_MMDeviceEnumerator = new Guid("{BCDE0395-E52F-467C-8E3D-C4579291692E}");
+            enumerator = Activator.CreateInstance(Type.GetTypeFromCLSID(CLSID_MMDeviceEnumerator, true));
 
-            hr = pMMDeviceEnumerator.GetDefaultAudioEndpoint(EDataFlow.eRender, ERole.eConsole, out pDevice);
+            ((IMMDeviceEnumerator)enumerator).GetDefaultAudioEndpoint(EDataFlow.eRender, ERole.eConsole, out device);
 
-            if (hr == HRESULT.S_OK)
-            {
-                IPropertyStore pPropertyStore = null;
+            IntPtr endpointPtr;
+            PROPVARIANT pvActivate = new PROPVARIANT();
 
-                hr = pDevice.OpenPropertyStore(STGM_READ, out pPropertyStore);
+            if (device.Activate(typeof(IAudioEndpointVolume).GUID, 0, ref pvActivate, out endpointPtr) != HRESULT.S_OK)
+                return false;
 
-                if (hr == HRESULT.S_OK)
-                {
-                    IntPtr pAudioEndpointVolumePtr = IntPtr.Zero;
-                    PROPVARIANT pvActivate = new PROPVARIANT();
-                    hr = pDevice.Activate(typeof(IAudioEndpointVolume).GUID, 0, ref pvActivate, out pAudioEndpointVolumePtr);
-                    
-                    if (hr == HRESULT.S_OK)
-                    {
-                        IAudioEndpointVolume pAudioEndpointVolume = Marshal.GetObjectForIUnknown(pAudioEndpointVolumePtr) as IAudioEndpointVolume;
-                        pAudioEndpointVolume.GetMasterVolumeLevelScalar(out masterVolume);
-                        Marshal.ReleaseComObject(pAudioEndpointVolume);
-                    }
-                    
-                    Marshal.ReleaseComObject(pPropertyStore);
-                }
-                
-                Marshal.ReleaseComObject(pDevice);
-            }               
+            endpoint = Marshal.GetObjectForIUnknown(endpointPtr);
+            Marshal.Release(endpointPtr); // the wrapper holds its own reference
+
+            IAudioEndpointVolume endpointVolume = (IAudioEndpointVolume)endpoint;
+
+            return endpointVolume.GetMasterVolumeLevelScalar(out level) == HRESULT.S_OK
+                && endpointVolume.GetMute(out muted) == HRESULT.S_OK;
         }
-
-        return masterVolume;
+        catch (COMException)
+        {
+            // Thrown when no playback device is available.
+            return false;
+        }
+        finally
+        {
+            if (endpoint != null) Marshal.ReleaseComObject(endpoint);
+            if (device != null) Marshal.ReleaseComObject(device);
+            if (enumerator != null) Marshal.ReleaseComObject(enumerator);
+        }
     }
 }

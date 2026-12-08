@@ -16,6 +16,7 @@ namespace HideVolumeOSD
 		/// </summary>
 		NotifyIcon ni;
 		ContextMenus cm;
+		TrayVolumeIcon volumeIcon;
 		DummyForm dummyForm = new DummyForm();
 
 		/// <summary>
@@ -45,6 +46,10 @@ namespace HideVolumeOSD
 
 			// Attach a context menu.
 			ni.ContextMenuStrip = cm.Create();
+
+			// Replace the static icon with the live volume number.
+			volumeIcon = new TrayVolumeIcon(ni);
+			volumeIcon.Start();
 		}
 
 		/// <summary>
@@ -54,6 +59,9 @@ namespace HideVolumeOSD
 		{
 			// When the application closes, this will remove the icon from the system tray immediately.
 			ni.Dispose();
+
+			if (volumeIcon != null)
+				volumeIcon.Dispose();
 		}
 
 		/// <summary>

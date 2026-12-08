@@ -1,9 +1,7 @@
 ﻿
 using HideVolumeOSD.Properties;
 using System;
-using System.Reflection;
 using System.Runtime.InteropServices;
-using System.Drawing;
 using System.Windows.Forms;
 
 namespace HideVolumeOSD
@@ -25,16 +23,6 @@ namespace HideVolumeOSD
 		[DllImport("user32.dll")]
 		private static extern IntPtr SendMessage(IntPtr hWnd, int Msg, IntPtr wParam, IntPtr lParam);
 
-		[DllImport("user32.dll", SetLastError = true)]
-		private static extern bool SystemParametersInfo(uint action, IntPtr param, [Out] out RECT rect, IntPtr init);
-
-		[DllImport("user32.dll")]
-		static extern int GetSystemMetrics(int sm);
-
-
-		const int SM_CXSCREEN = 0;
-		const int SM_CYSCREEN = 1;
-
 
 		const int WM_APPCOMMAND = 0x319;
 
@@ -43,37 +31,9 @@ namespace HideVolumeOSD
 		const int APPCOMMAND_VOLUME_UP = 0xA0000;
 
 
-		const int SPI_GETWORKAREA = 0x0030;
-
-
-		private struct NOTIFYICONIDENTIFIER
-		{
-			public uint cbSize;
-			public IntPtr hWnd;
-			public uint uID;
-			public Guid guidItem;
-		}
-
-		[StructLayout(LayoutKind.Sequential)]
-		private struct RECT
-		{
-			public int left;
-			public int top;
-			public int right;
-			public int bottom;
-		}
-
-		[DllImport("Shell32.dll", SetLastError = true)]
-		private static extern Int32 Shell_NotifyIconGetRect([In] ref NOTIFYICONIDENTIFIER identifier, [Out] out RECT iconLocation);
-
 		NotifyIcon notifyIcon;
-		NOTIFYICONIDENTIFIER notifyIconIdentifier;
 
 		IntPtr hWndInject = IntPtr.Zero;
-	
-		VolumePoup volumePopup = new VolumePoup();
-
-		System.Windows.Forms.Timer hideTimer = new System.Windows.Forms.Timer();		
 
 		public HideVolumeOSDLib(NotifyIcon ni)
 		{
@@ -119,29 +79,7 @@ namespace HideVolumeOSD
 				else
 					ShowOSD();				
 
-				FieldInfo idFieldInfo = notifyIcon.GetType().GetField("id", BindingFlags.NonPublic | BindingFlags.Instance);
-				int iconID = (int)idFieldInfo.GetValue(notifyIcon);
-
-
-				FieldInfo windowFieldInfo = notifyIcon.GetType().GetField("window", BindingFlags.NonPublic | BindingFlags.Instance);
-				System.Windows.Forms.NativeWindow nativeWindow = (System.Windows.Forms.NativeWindow)windowFieldInfo.GetValue(notifyIcon);
-				IntPtr iconhandle = nativeWindow.Handle;
-
-				notifyIconIdentifier = new NOTIFYICONIDENTIFIER()
-				{
-					hWnd = iconhandle,
-					uID = (uint)iconID
-				};
-
-				notifyIconIdentifier.cbSize = (uint)Marshal.SizeOf(notifyIconIdentifier);
 			}
-
-            KeyHook.VolumeKeyPressed += KeyHook_VolumeKeyPressed;
-            KeyHook.VolumeKeyReleased += KeyHook_VolumeKeyReleased;
-			
-			KeyHook.StartListening();
-			
-            hideTimer.Tick += HideTimer_Tick;			
 		}
 
         private IntPtr FindOSDWindow(bool bSilent)
@@ -209,37 +147,7 @@ namespace HideVolumeOSD
 
 		private void Application_ApplicationExit(object sender, EventArgs e)
 		{
-			volumePopup.Stop();
-			KeyHook.StopListening();
 			ShowOSD();
-		}
-
-		private void KeyHook_VolumeKeyPressed(object sender, EventArgs e)
-		{			
-			if (Settings.Default.VolumeInSystemTray && Settings.Default.HideOSD)
-			{
-				hideTimer.Stop();
-				showVolumeWindow(true);
-			}
-		}
-		
-		private void KeyHook_VolumeKeyReleased(object sender, EventArgs e)
-		{
-			if (Settings.Default.VolumeInSystemTray && Settings.Default.HideOSD)
-			{
-				hideTimer.Interval = Settings.Default.VolumeHideDelay;
-				hideTimer.Start();
-			}
-		}
-
-		private void HideTimer_Tick(object sender, EventArgs e)
-		{
-			hideTimer.Stop();
-
-			if (Settings.Default.VolumeInSystemTray)
-			{
-				showVolumeWindow(false);
-			}
 		}
 
 		public void HideOSD()
@@ -250,17 +158,11 @@ namespace HideVolumeOSD
             }
 
 			ShowWindow(hWndInject, 6); // SW_MINIMIZE
-
-			if (notifyIcon != null)
-				notifyIcon.Icon = Resources.IconDisabled;
 		}
 
 		private void internalShowOSD(bool init = false)
         {
-			float volume = volumePopup.getVolume();
-
-			hideTimer.Stop();
-			showVolumeWindow(false);
+			float volume = new Volume().GetMasterVolume();
 
 			if (volume == 1)
 			{
@@ -300,9 +202,6 @@ namespace HideVolumeOSD
 			// show window on the screen
 
 			internalShowOSD();
-			
-			if (notifyIcon != null)
-				notifyIcon.Icon = Resources.Icon;
 		}
 
 		public void ShowMessage(String message, ToolTipIcon icon)
@@ -315,71 +214,6 @@ namespace HideVolumeOSD
 			{
 				Application.DoEvents();
 			}
-		}
-
-		public void showVolumeWindow(bool bShow)
-        {
-			if (bShow)
-            {
-				RECT rect = new RECT();
-
-				bool bOverIcon = false;
-
-				if (Shell_NotifyIconGetRect(ref notifyIconIdentifier, out rect) != 0 || Settings.Default.VolumeDisplayNearClock)
-				{
-					RECT rcDesktop = new RECT();
-					SystemParametersInfo(SPI_GETWORKAREA, IntPtr.Zero, out rcDesktop, IntPtr.Zero);
-
-					int cx = GetSystemMetrics(SM_CXSCREEN);
-					int cy = GetSystemMetrics(SM_CYSCREEN);
-
-					int taskBarHeight = cy - rcDesktop.bottom;
-
-					rect.left = (int)(cx - taskBarHeight * 1.8);
-					rect.right = cx;
-
-					rect.top = rcDesktop.bottom;
-					rect.bottom = cy;
-				}
-				else
-                {
-					bOverIcon = true;
-                }
-
-				int height = rect.bottom - rect.top;
-
-				switch (Settings.Default.VolumeDisplaySize)
-				{
-					case 0:
-
-						height = (int)(height / 2.75);
-						break;
-
-					case 1:
-
-						height = (int)(height / 2);
-						break;
-
-					case 2:
-
-						height = (int)(height / 1.2);
-						break;
-				}
-
-				int width = (int)(height * 1.8);
-
-				volumePopup.Show();
-				volumePopup.Size = new Size(width, height);
-
-				if (bOverIcon)
-					volumePopup.Location = new Point(rect.left + (rect.right - rect.left) / 2 - width / 2, rect.top + (rect.bottom - rect.top) / 2 - height / 2);
-				else
-					volumePopup.Location = new Point(rect.right - width - Settings.Default.VolumeDisplayOffset, rect.top + (rect.bottom - rect.top) / 2 - height / 2);
-			}
-			else
-            {
-				volumePopup.Hide();
-            }
 		}
 	}
 }
